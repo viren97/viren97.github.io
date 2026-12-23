@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pay once, even if you ask twice · Viren Pandey</title>
+<meta name="claude:search" content="A one minute animated read on how an idempotency key stops a retried payment from being charged twice.">
+<meta name="description" content="A one minute animated read on how an idempotency key stops a retried payment from being charged twice.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
+</style>
+</head>
+<body>
+<div style="background: #ffffff; color: #231a27; font-family: 'Bricolage Grotesque', sans-serif; min-height: 100vh; position: relative; isolation: isolate; overflow: hidden">
+<pre aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; margin: 0; padding: 24px; overflow: hidden; column-width: 620px; column-gap: 40px; font: 400 14px/1.7 'IBM Plex Mono', monospace; color: #231a27; opacity: .12; pointer-events: none; user-select: none; white-space: pre" id="codebg"></pre>
+  <header style="max-width: 880px; margin: 0 auto; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center">
+    <a href="learn.html" style="padding: 12px 0; font-weight: 700">← All reads</a>
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">DRAFT · 1 MIN</div>
+  </header>
+  <main style="max-width: 880px; margin: 0 auto; padding: 32px 32px 96px; display: flex; flex-direction: column; gap: 36px">
+    <h1 style="margin: 0; font-size: clamp(40px, 6.4vw, 72px); line-height: 1; font-weight: 700; ">Pay once, even if you <span style="color: #7a2e5d">ask twice.</span></h1>
+    <p style="margin: 0; font-size: 22px; line-height: 1.5; color: #4d4352">You tap Pay. The screen hangs. You tap again. Should you be charged twice?</p>
+
+    <div style="border-radius: 24px; border: 1px solid #ebe6ec; background: #ffffff; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; justify-content: space-between; gap: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 14px">
+        <div style="padding: 16px; border-radius: 12px; border: 1px solid #cfc5d1">Your phone</div>
+        <div style="padding: 16px; border-radius: 12px; border: 1px solid #cfc5d1">Server</div>
+        <div style="padding: 16px; border-radius: 12px; border: 1px solid #cfc5d1" id="ledger">Ledger: <span id="charges">0 charges</span></div>
+      </div>
+      <div style="position: relative; height: 28px">
+        <div style="position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: #ebe6ec"></div>
+        <div style="position: absolute; top: 4px; left: 4%; width: 20px; height: 20px; border-radius: 999px; background: #231a27; transition: left .8s ease-in-out" id="dot"></div>
+      </div>
+      <div style="min-height: 64px; font-size: 20px; line-height: 1.5"><span id="caption" aria-live="polite">You pay ₹500. The phone creates a key: pay-7f3a.</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+        <button type="button" id="next" style="height: 48px; padding: 0 26px; border-radius: 999px; border: 0; background: #7a2e5d; color: #ffffff; font: 800 15px 'Bricolage Grotesque', sans-serif; cursor: pointer">Send it</button>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #655a69">step <span id="number">1</span> of 4</div>
+      </div>
+    </div>
+
+    <h2 style="margin: 0; font-size: 30px; font-weight: 800">The idea</h2>
+    <p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">The phone sends one key with the payment and reuses it on every retry. The server saves that key in the same database transaction as the ledger entry, with a unique constraint. A repeat cannot insert it again, so the server returns the first result.</p>
+    <div style="border-radius: 16px; background: #7a2e5d; color: #ffffff; padding: 28px; font-size: 24px; line-height: 1.35; font-weight: 800">Remember: retries are normal. Charging twice is not.</div>
+  </main>
+</div>
+<script src="code.js"></script>
+<script>
+var st=[
+      { dot: '4%', color: '#231a27', charges: '0 charges', caption: 'You pay ₹500. The phone creates a key: pay-7f3a.', button: 'Send it' },
+      { dot: '94%', color: '#7a2e5d', charges: '1 charge', caption: 'The server charges once and saves the key with it.', button: 'Lose the reply' },
+      { dot: '24%', color: '#c2410c', charges: '1 charge', caption: 'The reply is lost. Your phone never hears back.', button: 'Retry' },
+      { dot: '48%', color: '#7a2e5d', charges: '1 charge', caption: 'Same key again. The server finds it and returns the first result.', button: 'Start over' }
+    ],i=0,$=function(x){return document.getElementById(x)};
+$('next').onclick=function(){i=(i+1)%4;var s=st[i];$('dot').style.left=s.dot;$('dot').style.background=s.color;$('charges').textContent=s.charges;$('caption').textContent=s.caption;$('next').textContent=s.button;$('number').textContent=i+1;$('ledger').style.borderColor=i?'#7a2e5d':'#cfc5d1'};
+</script>
+</body>
+</html>

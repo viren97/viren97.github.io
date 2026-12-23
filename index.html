@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Viren Pandey</title>
+<meta name="claude:search" content="Personal site of Viren Pandey, a backend software engineer: an animated intro, systems designed, short reads, projects and contact links.">
+<meta name="description" content="Personal site of Viren Pandey, a backend software engineer: an animated intro, systems designed, short reads, projects and contact links.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
+@keyframes letter{from{opacity:0;transform:translateY(.5em) rotate(6deg)}}
+@keyframes line{from{width:0}}
+@keyframes up{from{opacity:0;transform:translateY(20px)}}
+@keyframes settle{from{min-height:100vh}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div style="background: #ffffff; color: #231a27; font-family: 'Bricolage Grotesque', sans-serif; min-height: 100vh; position: relative; isolation: isolate; overflow: hidden">
+<pre aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; margin: 0; padding: 24px; overflow: hidden; column-width: 620px; column-gap: 40px; font: 400 14px/1.7 'IBM Plex Mono', monospace; color: #231a27; opacity: .12; pointer-events: none; user-select: none; white-space: pre" id="codebg"></pre>
+  <header style="max-width: 824px; margin: 0 auto; padding: 24px 32px; box-sizing: border-box; display: flex; justify-content: flex-end; gap: 28px; font-size: 17px; font-weight: 600">
+    <a href="learn.html" style="padding: 12px 22px; border-radius: 999px; background: #7a2e5d; color: #ffffff">Learnings →</a>
+    <a href="#systems" style="padding: 12px 0">Work</a>
+    <a href="#talk" style="padding: 12px 0">Say hello</a>
+  </header>
+  
+
+  <section style="max-width: 824px; margin: 0 auto; padding: 32px; box-sizing: border-box; min-height: 520px; display: flex; flex-direction: column; justify-content: center; gap: 28px; animation: settle .8s cubic-bezier(.6,0,.2,1) 2.1s both">
+    <h1 aria-label="Viren Pandey" style="margin: 0; font-size: clamp(56px, 13vw, 128px); line-height: .95; font-weight: 700; letter-spacing: -.02em"><span aria-hidden="true"><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.11s both">V</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.16s both">i</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.21s both">r</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.26s both">e</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.31s both">n</span><br><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.36s both">P</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.41s both">a</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.46s both">n</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.51s both">d</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.56s both">e</span><span style="display: inline-block; animation: letter .5s cubic-bezier(.2,.8,.2,1) 0.61s both">y</span></span></h1>
+    <div style="width: 160px; height: 4px; background: #7a2e5d; animation: line .4s ease-out .9s both"></div>
+    <p style="margin: 0; font-size: 30px; line-height: 1.35; animation: up .5s ease-out 1.2s both">I design backend systems that keep working when parts of them fail.</p>
+    <p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; animation: up .5s ease-out 1.5s both">Senior Software Engineer · Backend · Distributed systems · Gurugram · open to work now</p>
+  </section>
+
+  <div style="animation: up .6s ease-out 2.4s both; padding-bottom: 96px">
+    <section style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0">
+      <h2 style="margin: 0 0 28px; font-weight: 400; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; color: #7a2e5d">about me</h2>
+      <div style="display: flex; flex-direction: column; gap: 24px; font-size: 24px; line-height: 1.6">
+        <p style="margin: 0">I work on microservices: where to draw the boundary, who owns the data, and what happens when a call times out halfway.</p>
+        <p style="margin: 0; color: #4d4352">I have done high-level and low-level design, built services from scratch, moved modules out of a monolith, and run design reviews.</p>
+      </div>
+    </section>
+
+    <section style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0">
+      <div style="border-left: 4px solid #7a2e5d; padding: 4px 0 4px 24px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+        <div style="font-size: 24px">A small failure to handle. Pay ₹500, lose the reply, then retry.</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; font-size: 15px; color: #231a27"><span id="status" aria-live="polite">balance ₹12,000 · nothing sent yet</span></div>
+        <button type="button" id="tap" style="height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid #7a2e5d; background: transparent; color: #7a2e5d; font: 500 14px 'IBM Plex Mono', monospace; cursor: pointer">Pay ₹500</button>
+      </div>
+    </section>
+
+    <section id="systems" style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0"><h2 style="margin: 0 0 28px; font-weight: 400; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #7a2e5d">systems I've designed</h2><div style="padding: 28px 0; border-top: 1px solid #ebe6ec"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">Tata 1mg</div><div style="font-size: 28px; padding: 6px 0">Notification platform</div><div style="font-size: 19px; line-height: 1.5; color: #4d4352">Event-driven, built in-house. 2M+ a day, with p95 latency cut from about 45s to under 5.</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 13px"><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">10+ services</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">events</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">one platform</span></div></div><div style="padding: 28px 0; border-top: 1px solid #ebe6ec"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">Syfe</div><div style="font-size: 28px; padding: 6px 0">Payments service</div><div style="font-size: 19px; line-height: 1.5; color: #4d4352">Built from scratch as the one service others call for payments, with a wallet ledger and reconciliation. 100K+ transactions.</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 13px"><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">other services</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">payments</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">banks</span></div></div><div style="padding: 28px 0; border-top: 1px solid #ebe6ec"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">Amazon</div><div style="font-size: 28px; padding: 6px 0">Breaking a shared database</div><div style="font-size: 19px; line-height: 1.5; color: #4d4352">A new domain service took ownership of data that several monolith services were sharing, removing a bottleneck.</div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 13px"><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">monoliths</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">domain service</span><span style="color: #655a69">→</span><span style="border: 1px solid #cfc5d1; border-radius: 8px; padding: 8px 12px">database</span></div></div></section>
+
+    <section id="writing" style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0">
+      <h2 style="margin: 0 0 28px; font-weight: 400; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; color: #7a2e5d">things I'm learning</h2>
+      <a href="note.html" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0; border-top: 1px solid #ebe6ec"><span style="flex: 1 1 420px"><span style="display: block; font-size: 28px">Pay once, even if you ask twice</span><span style="display: block; font-size: 19px; line-height: 1.5; color: #4d4352">How an idempotency key makes a retry safe.</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; padding-top: 10px">1 min · draft</span></a>
+      <a href="learn.html" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0; border-top: 1px solid #ebe6ec"><span style="flex: 1 1 420px"><span style="display: block; font-size: 28px">All short reads →</span><span style="display: block; font-size: 19px; line-height: 1.5; color: #4d4352">System design, concurrency, and how I approach problems.</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; padding-top: 10px"></span></a>
+    </section>
+
+    <section id="work" style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0">
+      <h2 style="margin: 0 0 28px; font-weight: 400; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; color: #7a2e5d">things I built on my own time</h2>
+      <a href="https://github.com/viren97/wallet-ledger-service" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0; border-top: 1px solid #ebe6ec"><span style="flex: 1 1 420px"><span style="display: block; font-size: 28px">Wallet ledger service</span><span style="display: block; font-size: 19px; line-height: 1.5; color: #4d4352">A double-entry ledger that stays correct under retries.</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; padding-top: 10px">Kotlin ↗</span></a>
+      <a href="https://github.com/viren97/external-api-client" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0; border-top: 1px solid #ebe6ec"><span style="flex: 1 1 420px"><span style="display: block; font-size: 28px">External API client</span><span style="display: block; font-size: 19px; line-height: 1.5; color: #4d4352">Safer calls to bank and partner APIs.</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; padding-top: 10px">Spring Boot ↗</span></a>
+      <a href="https://github.com/viren97/tidepool" style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0; border-top: 1px solid #ebe6ec"><span style="flex: 1 1 420px"><span style="display: block; font-size: 28px">Tidepool</span><span style="display: block; font-size: 19px; line-height: 1.5; color: #4d4352">A test environment with one command.</span></span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; padding-top: 10px">Kubernetes ↗</span></a>
+    </section>
+
+    <section id="talk" style="max-width: 760px; margin: 0 auto; padding: 72px 32px 0">
+      <h2 style="margin: 0 0 28px; font-weight: 400; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69; color: #7a2e5d">say hello</h2>
+      <p style="margin: 0 0 28px; font-size: 40px; line-height: 1.3">Hiring, or untangling a backend? Write to me. <a href="mailto:virennpandey@gmail.com" style="color: #7a2e5d; overflow-wrap: anywhere">virennpandey@gmail.com</a></p>
+      <div style="display: flex; gap: 32px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69"><a href="https://www.linkedin.com/in/virennpandey" style="padding: 12px 0">LinkedIn ↗</a><a href="https://github.com/viren97" style="padding: 12px 0">GitHub ↗</a></div>
+    </section>
+  </div>
+</div>
+<script src="code.js"></script>
+<script>
+var s=[['balance ₹12,000 · nothing sent yet','Pay ₹500'],['balance ₹11,500 · paid, but the reply got lost','Retry'],['balance ₹11,500 · same key, charged only once ✓','Start over']],i=0;
+tap.onclick=function(){i=(i+1)%3;document.getElementById('status').textContent=s[i][0];tap.textContent=s[i][1]};
+</script>
+</body>
+</html>
