@@ -50,7 +50,7 @@ a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
 <div id="story"></div>
 <h2 style="margin: 0; font-size: 30px; font-weight: 800">The problem</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Writing to a database and publishing to a queue are two separate systems. No single transaction covers both, so a crash can leave one done and the other not.</p><h2 style="margin: 0; font-size: 30px; font-weight: 800">The fix</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Write the message into an outbox table in the same transaction as the business change. A relay reads unsent rows and publishes them. If the queue is down, the rows simply wait.</p><h2 style="margin: 0; font-size: 30px; font-weight: 800">The price</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Delivery is at least once, so duplicates will happen. Every consumer must be safe to run twice, which is the same idea as the payment key.</p>
 <div style="border-radius: 16px; background: #7a2e5d; color: #fff; padding: 28px; font-size: 24px; line-height: 1.35; font-weight: 800">Remember: never save and publish as two hopes. Save both, then deliver.</div>
-<a href="note.html" style="font-weight: 700; font-size: 20px; padding: 8px 0">Next read: Pay once, even if you ask twice →</a>
+<a href="state.html" style="font-weight: 700; font-size: 20px; padding: 8px 0">Next read: Completed means completed →</a>
 </main>
 </div>
 <script src="code.js"></script>

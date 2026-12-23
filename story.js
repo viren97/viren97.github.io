@@ -11,7 +11,7 @@ function draw(){
  const steps=cfg.modes[m].steps,s=steps[i];let text=['','',''],big=cfg.start,label=cfg.label,state=['','',''],tone='';
  steps.slice(0,i+1).forEach(x=>{if(x.set)x.set.forEach((v,k)=>{if(v!==null)text[k]=v});if(x.big){big=x.big}if(x.label)label=x.label});
  if(s.state)state=s.state;tone=s.tone||'';
- nodes.forEach((d,k)=>{d.className='nd';void d.offsetWidth;d.className='nd '+state[k];d.lastChild.textContent=text[k]});
+ nodes.forEach((d,k)=>{d.firstChild.textContent=(cfg.modes[m].nodes||cfg.nodes)[k];d.className='nd';void d.offsetWidth;d.className='nd '+state[k];d.lastChild.textContent=text[k]});
  const B=q('.big');B.className='big';if(shown!==big||tone){void B.offsetWidth}B.className='big '+tone;shown=big;B.firstChild.textContent=label;B.lastChild.textContent=big;
  if(s.send){const[a,b,name,lost]=s.send;pk.textContent=name;pk.style.background=lost?'#c2410c':'#231a27';
   const end=lost?(X[a]+X[b])/2:X[b];

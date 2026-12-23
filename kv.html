@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wrong turns make good designs · Viren Pandey</title>
+<meta name="claude:search" content="Design a key-value store step by step: interface, data structures, TTL expiry, COUNT, nested transactions, with tested Kotlin.">
+<meta name="description" content="Design a key-value store step by step: interface, data structures, TTL expiry, COUNT, nested transactions, with tested Kotlin.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
+</style>
+<style>
+.st{border:1px solid #ebe6ec;border-radius:24px;background:#fff;padding:clamp(14px,4vw,32px);display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 60px -40px #7a2e5d55}
+.st button{font:700 14px 'Bricolage Grotesque',sans-serif;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;border:1px solid #cfc5d1;background:#fff;color:#231a27}
+.st button[aria-pressed=true],.st button.go{background:#7a2e5d;border-color:#7a2e5d;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font:700 clamp(40px,9vw,68px)/1 'Bricolage Grotesque';font-variant-numeric:tabular-nums;transition:color .3s}
+.big small{display:block;font:400 12px 'IBM Plex Mono';color:#655a69;margin-bottom:8px}
+.big.bad{color:#c2410c;animation:shake .5s}
+.big.ok{color:#1f7a4d}
+.stage{position:relative;height:190px}
+.nd{position:absolute;top:56px;width:28%;box-sizing:border-box;min-height:104px;border:2px solid #cfc5d1;border-radius:16px;background:#fff;padding:12px 6px;text-align:center;font:500 clamp(11px,2.8vw,14px)/1.4 'IBM Plex Mono';transition:border-color .3s,background .3s,transform .3s,opacity .3s}
+.nd b{display:block;font:700 clamp(14px,3.6vw,18px) 'Bricolage Grotesque';margin-bottom:6px}
+.nd.on{border-color:#7a2e5d;transform:translateY(-4px)}
+.nd.ok{border-color:#1f7a4d;background:#f0f8f3}
+.nd.bad{border-color:#c2410c;background:#fff4ee;animation:shake .5s}
+.nd.dead{border-style:dashed;border-color:#c2410c;opacity:.45;transform:rotate(-4deg) translateY(8px)}
+.pk{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap;border-radius:999px;background:#231a27;color:#fff;padding:7px 12px;font:500 clamp(11px,2.8vw,13px) 'IBM Plex Mono';opacity:0;z-index:2}
+.cap{min-height:96px;font-size:clamp(17px,4.4vw,21px);line-height:1.5}
+.cap.in{animation:rise .45s ease-out}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:5px;border-radius:9px;background:#ebe6ec;overflow:hidden}.bar i:after{content:'';display:block;height:100%;width:0;background:#7a2e5d}.bar i.done:after{width:100%}.bar i.now:after{animation:fill var(--d) linear forwards}.paused .bar i.now:after{animation-play-state:paused}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.st *{animation:none!important;transition:none!important}.bar i.now:after{width:100%}}
+</style>
+<style>
+.code{margin:0;background:#fbf9fb;border:1px solid #ebe6ec;border-left:4px solid #7a2e5d;border-radius:14px;padding:16px 18px;overflow-x:auto;font:400 13px/1.7 'IBM Plex Mono',monospace;color:#231a27;white-space:pre;max-width:100%}
+.code i{font-style:normal;color:#7b6f80}.code b{font-weight:500;color:#7a2e5d}
+.tb{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}.tb td,.tb th{border-bottom:1px solid #ebe6ec;padding:10px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+h2 small{display:block;font:500 13px 'IBM Plex Mono',monospace;color:#7a2e5d;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div style="background: #ffffff; color: #231a27; font-family: 'Bricolage Grotesque', sans-serif; min-height: 100vh; position: relative; isolation: isolate; overflow: hidden">
+<pre aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; margin: 0; padding: 24px; overflow: hidden; column-width: 620px; column-gap: 40px; font: 400 14px/1.7 'IBM Plex Mono', monospace; color: #231a27; opacity: .12; pointer-events: none; user-select: none; white-space: pre" id="codebg"></pre>
+  <header style="max-width: 880px; margin: 0 auto; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center">
+    <a href="learn.html" style="padding: 12px 0; font-weight: 700">← All reads</a>
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">12 MIN READ</div>
+  </header>
+  <main style="max-width: 880px; margin: 0 auto; padding: 16px 20px 96px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: clamp(38px, 6.4vw, 72px); line-height: 1.02; font-weight: 700">Wrong turns make <span style="color:#7a2e5d">good designs.</span></h1>
+<p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A key-value store looks like a five minute job: it is a hash map. Then come expiry, counting and nested transactions, and the hash map is no longer enough. This is how to think it through, in order. I practised it in Kotlin.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 1</small>Pin down the task</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Commands arrive one line at a time: <b>SET</b> key value (with an optional EX seconds), <b>GET</b>, <b>DELETE</b>, <b>COUNT</b> value, <b>BEGIN</b>, <b>COMMIT</b> and <b>ROLLBACK</b>. One rule shapes everything: GET, SET and COUNT must not slow down in proportion to the total number of keys.</p><pre class="code">SET a 10      -&gt; OK
+BEGIN
+SET a 20      -&gt; OK
+BEGIN
+DELETE a      -&gt; OK
+GET a         -&gt; NULL
+ROLLBACK
+GET a         -&gt; 20
+COUNT 20      -&gt; 1
+ROLLBACK
+GET a         -&gt; 10
+ROLLBACK      -&gt; NO TRANSACTION</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 2</small>Ask before you design</h2><table class="tb"><tr><th>Question</th><th>Answer</th></tr><tr><td>Does a transaction need a COMMIT?</td><td>No. It ends with either COMMIT or ROLLBACK.</td></tr><tr><td>What does ROLLBACK undo?</td><td>Only the innermost open transaction.</td></tr><tr><td>What does COMMIT keep?</td><td>Every open transaction, all at once.</td></tr><tr><td>What is an expired key?</td><td>The same as a deleted one, in COUNT too.</td></tr><tr><td>One client or many?</td><td>One. Many is a follow-up.</td></tr></table><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 3</small>Write the interface first</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Decide what a caller can do before deciding how it is stored. Text parsing stays outside the store.</p><pre class="code">set(key, value, ttlSeconds?)
+get(key): value or null
+delete(key)
+count(value): number of live keys
+begin()
+rollback(): false <b>if</b> nothing is open
+commit():   false <b>if</b> nothing is open</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 4</small>Start with the obvious: one HashMap</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">SET, GET and DELETE are done in average O(1). It is a fair start. Now push on it with one question at a time.</p><pre class="code"><b>val</b> <b>data</b> = HashMap&lt;String, String&gt;()</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>WHAT IF</small>I ask how many keys hold 10?</h2><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Walk the main map and count matches.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>Every COUNT reads every key: O(n). That breaks the rule from step 1.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Keep a second map, value → number of keys, and update it on every write. COUNT becomes one lookup, at the price of some memory and a little work per write.</span></div></div><pre class="code"><b>val</b> counts = HashMap&lt;String, Int&gt;()   <i>// "10" -&gt; 2</i></pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>WHAT IF</small>keys can expire?</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Store the expiry time next to the value. Then ask who notices that the time has passed.</p><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Check the time inside GET.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>GET is right, but nobody reads a forgotten key. It stays in memory and COUNT still includes it.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Something must find dead keys without being asked for them.</span></div></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Sweep the whole main map for expired keys.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>Each sweep is O(n), and between two sweeps the answers are wrong.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Add a structure ordered by time, so you only look at what is due.</span></div></div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Which ordered structure? A queue is in insertion order, but a later key can expire sooner. A min-heap finds the soonest, but setting a key again leaves its old entry behind, ready to delete the new value unless you check for it. A sorted map lets you remove that old entry. Its value is a set, because two keys can expire in the same millisecond.</p><div id="s1"></div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">So the trick is not to make the main map do everything. Put a second structure beside it that answers the one question it cannot: what expires next?</p><table class="tb"><tr><th>Need</th><th>Structure</th></tr><tr><td>Find a value by key</td><td>HashMap: key → value and expiry</td></tr><tr><td>COUNT without scanning</td><td>HashMap: value → how many keys</td></tr><tr><td>Find what expires next</td><td>TreeMap: time → set of keys</td></tr></table><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 5</small>One write path keeps them honest</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Three structures describe the same data, so the real risk is that they disagree. One private function updates all of them. Passing null means delete.</p><pre class="code"><i>/** The only place that changes data, so the three structures cannot drift apart. */</i>
+<b>private</b> <b>fun</b> write(key: String, next: Entry?) {
+    <b>data</b>[key]?.let { old -&gt;
+        counts.merge(old.value, -1) { a, b -&gt; (a + b).takeIf { it &gt; 0 } }
+        old.expiresAt?.let { at -&gt;
+            expiry[at]?.remove(key)
+            <b>if</b> (expiry[at]?.isEmpty() == true) expiry.remove(at)
+        }
+    }
+    <b>if</b> (next == null) {
+        <b>data</b>.remove(key)
+        <b>return</b>
+    }
+    <b>data</b>[key] = next
+    counts.merge(next.value, 1, Int::plus)
+    next.expiresAt?.let { expiry.getOrPut(it) { mutableSetOf() }.add(key) }
+}</pre><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Before every operation, remove whatever is due from the front of the sorted map. No scan, no background timer.</p><pre class="code"><i>/** Runs before every operation, so nobody can ever see a dead key. */</i>
+<b>private</b> <b>fun</b> purge() {
+    <b>val</b> now = clock()
+    <b>while</b> (expiry.isNotEmpty() &amp;&amp; expiry.firstKey() &lt;= now) {
+        expiry.firstEntry().value.toList().forEach { write(it, null) }
+    }
+}</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 6</small>The operations</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">With one write path, each operation is tiny. COUNT is a single lookup.</p><pre class="code"><b>fun</b> set(key: String, value: String, ttlSeconds: Long? = null) {
+    purge()
+    remember(key)
+    write(key, Entry(value, ttlSeconds?.let { clock() + it * 1000 }))
+}
+
+<b>fun</b> get(key: String): String? {
+    purge()
+    <b>return</b> <b>data</b>[key]?.value
+}
+
+<b>fun</b> delete(key: String) {
+    purge()
+    remember(key)
+    write(key, null)
+}
+
+<b>fun</b> count(value: String): Int {
+    purge()
+    <b>return</b> counts[value] ?: 0
+}</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 7</small>Nested transactions</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">This was the part I found confusing. The obvious idea is to copy the whole map on every BEGIN and restore it on ROLLBACK. It works, but every BEGIN costs O(n), even if you change one key.</p><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">The idea that unlocked it: do not copy the store. Change the live map straight away, and write down what each key looked like before. Every BEGIN starts a new list of those notes.</p><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Put every command on one undo stack.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>ROLLBACK cannot tell where the innermost transaction begins.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Keep a stack of frames: one list of undo notes per BEGIN. ROLLBACK only ever touches the top one.</span></div></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Make two kinds of command, plain and transactional.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>Every operation gets written twice.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Keep one kind. The store checks its stack: empty means just run, not empty means write down the old value first.</span></div></div><div id="s2"></div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">ROLLBACK replays one list backwards through the same write function, so counts and expiry are repaired for free. COMMIT throws the notes away, because the changes are already live.</p><pre class="code"><b>private</b> <b>fun</b> remember(key: String) {
+    frames.lastOrNull()?.add(key to <b>data</b>[key])
+}
+
+<b>fun</b> begin() = frames.addLast(mutableListOf())
+
+<b>fun</b> rollback(): Boolean {
+    <b>val</b> frame = frames.removeLastOrNull() ?: <b>return</b> false
+    frame.asReversed().forEach { (key, old) -&gt; write(key, old) }
+    <b>return</b> true
+}
+
+<b>fun</b> commit(): Boolean {
+    <b>if</b> (frames.isEmpty()) <b>return</b> false
+    frames.clear()
+    <b>return</b> true
+}</pre><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Expiry is not logged, since nobody asked for it. If a rollback brings back an entry whose time has passed, the next operation purges it.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 8</small>Commands: the command pattern</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Each command is its own small class with one method, execute. An interpreter turns a line of text into the right command. The store never sees text, so it can sit behind an API just as easily, and a new command means one new class and one new line in the interpreter.</p><pre class="code"><b>fun</b> <b>interface</b> Command {
+    <b>fun</b> execute(store: KvStore): String?   <i>// null means print nothing</i>
+}
+
+<b>class</b> SetCommand(<b>private</b> <b>val</b> key: String, <b>private</b> <b>val</b> value: String, <b>private</b> <b>val</b> ttl: Long?) : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore): String { store.set(key, value, ttl); <b>return</b> "OK" }
+}
+<b>class</b> GetCommand(<b>private</b> <b>val</b> key: String) : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore) = store.get(key) ?: "NULL"
+}
+<b>class</b> DeleteCommand(<b>private</b> <b>val</b> key: String) : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore): String { store.delete(key); <b>return</b> "OK" }
+}
+<b>class</b> CountCommand(<b>private</b> <b>val</b> value: String) : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore) = store.count(value).toString()
+}
+<b>class</b> BeginCommand : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore): String? { store.begin(); <b>return</b> null }
+}
+<b>class</b> RollbackCommand : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore) = <b>if</b> (store.rollback()) null <b>else</b> "NO TRANSACTION"
+}
+<b>class</b> CommitCommand : Command {
+    <b>override</b> <b>fun</b> execute(store: KvStore) = <b>if</b> (store.commit()) null <b>else</b> "NO TRANSACTION"
+}</pre><pre class="code"><b>fun</b> parse(line: String): Command? {
+    <b>val</b> p = line.trim().split(Regex("\\s+"))
+    <b>return</b> <b>when</b> (p[0].uppercase()) {
+        "SET" -&gt; SetCommand(p[1], p[2], <b>if</b> (p.size == 5) p[4].toLong() <b>else</b> null)   <i>// SET k v EX 5</i>
+        "GET" -&gt; GetCommand(p[1])
+        "DELETE" -&gt; DeleteCommand(p[1])
+        "COUNT" -&gt; CountCommand(p[1])
+        "BEGIN" -&gt; BeginCommand()
+        "ROLLBACK" -&gt; RollbackCommand()
+        "COMMIT" -&gt; CommitCommand()
+        <b>else</b> -&gt; null
+    }
+}
+
+<b>fun</b> KvStore.run(line: String): String? =
+    parse(line).let { <b>if</b> (it == null) "UNKNOWN COMMAND" <b>else</b> it.execute(this) }</pre><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Give every command its own undo method.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>The reverse of a SET depends on what was there before: nothing, another value, or a value with an expiry. Each command has to capture and restore that itself.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Keep undo in the store as a note of the old entry. One note reverses both SET and DELETE. Command-level undo is a fair choice too, when commands do more than change one key.</span></div></div><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 9</small>Prove it</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Pass the clock in, and expiry can be tested without waiting. After a rollback or an expiry, check the counts too, not only GET.</p><pre class="code"><b>fun</b> main() {
+    <b>var</b> now = 0L
+    <b>val</b> kv = KvStore { now }
+
+    kv.set("a", "10", ttlSeconds = 5)
+    kv.set("b", "10")
+    check(kv.count("10") == 2)
+
+    now = 5_000                      <i>// time passes, no sleeping</i>
+    check(kv.get("a") == null)
+    check(kv.count("10") == 1)
+
+    kv.begin()
+    kv.set("b", "20")
+    kv.begin()
+    kv.delete("b")
+    kv.rollback()
+    check(kv.get("b") == "20")
+    kv.rollback()
+    check(kv.get("b") == "10" &amp;&amp; kv.count("20") == 0)
+    println("all checks passed")
+}</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>STEP 10</small>The follow-ups</h2><table class="tb"><tr><th>Operation</th><th>Cost</th></tr><tr><td>GET, COUNT</td><td>O(1)</td></tr><tr><td>SET, DELETE</td><td>O(1), plus O(log n) if a TTL is involved</td></tr><tr><td>Purge</td><td>O(log n) per expired key, paid once</td></tr><tr><td>ROLLBACK</td><td>grows with the changes in that transaction</td></tr><tr><td>COMMIT</td><td>grows with the notes it throws away</td></tr></table><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>WHAT IF</small>many threads call it at once?</h2><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Swap HashMap for ConcurrentHashMap.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>Each call on that one map is safe, but a SET touches three structures. Two threads overwriting the same key can both lower the old value's count. TreeMap and the sets inside it are not thread safe at all.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Make the whole operation atomic, not each map. Start with one lock around every command.</span></div></div><pre class="code"><b>class</b> SafeKvStore(<b>private</b> <b>val</b> store: KvStore = KvStore()) {
+    <b>private</b> <b>val</b> lock = ReentrantLock()
+
+    <b>fun</b> set(key: String, value: String, ttlSeconds: Long? = null) =
+        lock.withLock { store.set(key, value, ttlSeconds) }
+    <b>fun</b> get(key: String) = lock.withLock { store.get(key) }
+    <b>fun</b> delete(key: String) = lock.withLock { store.delete(key) }
+    <b>fun</b> count(value: String) = lock.withLock { store.count(value) }
+}</pre><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A read-write lock looks tempting, but it does not fit: GET purges expired keys, so a read can write. Per-key locks are not enough either, because counts and expiry are shared by all keys. If one lock becomes the bottleneck, measure first, then split the data into shards that each own their three structures, and have COUNT add up the shards.</p><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><b>And transactions?</b> Each client needs its own undo stack. With undo lists, one client can still see another's uncommitted writes, and a rollback can overwrite them. Either hold the lock from BEGIN to the end, which is simple and slow, or keep each transaction's changes private until COMMIT. The code above covers single commands only.</p><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">This lives in memory only. Surviving a restart needs a log on disk, which is a design of its own.</p>
+<div style="border-radius: 16px; background: #7a2e5d; color: #fff; padding: 28px; font-size: 24px; line-height: 1.35; font-weight: 800">Remember: start from what must be fast, then pick the structure.</div>
+<a href="logs.html" style="font-weight: 700; font-size: 20px; padding: 8px 0">Next read: One ID, whole story →</a>
+</main>
+</div>
+<script src="code.js"></script>
+<script src="story.js"></script>
+<script>story(document.getElementById('s1'),{"label": "the question", "start": "what expires next?", "nodes": ["Idea", "Problem", "Verdict"], "modes": [{"name": "Finding expired keys", "steps": [{"cap": "First idea: a queue of keys in the order they were set.", "send": [0, 1, "try a queue"], "state": ["on", "", ""], "set": ["queue", "testing…", ""]}, {"cap": "A key set later can expire sooner. The order is wrong.", "send": [1, 2, "no"], "state": ["bad", "bad", ""], "set": ["queue", "wrong order", "dropped"]}, {"cap": "Second idea: a min-heap, soonest expiry on top.", "send": [0, 1, "try a heap"], "state": ["on", "", ""], "set": ["heap", "testing…", ""]}, {"cap": "Set the key again and the old entry stays behind, ready to delete the new value.", "send": [1, 2, "no"], "state": ["bad", "bad", ""], "set": ["heap", "stale entry", "dropped"]}, {"cap": "A sorted map of expiry time to a set of keys. Old entries can be removed, and two keys can share a millisecond.", "send": [0, 2, "TreeMap"], "state": ["ok", "ok", "ok"], "set": ["TreeMap", "time → keys", "kept"], "big": "kept ✓", "tone": "ok"}]}]});story(document.getElementById('s2'),{"label": "the question", "start": "what expires next?", "nodes": ["Idea", "Problem", "Verdict"], "modes": [{"name": "Nested transactions", "nodes": ["Command", "Undo pages", "Live map"], "steps": [{"cap": "a is 10. BEGIN opens a fresh page of undo notes.", "state": ["on", "", ""], "set": ["BEGIN", "page 1: empty", ""], "big": "how do I undo?"}, {"cap": "SET a 20. First note the old value, then change the live map.", "send": [0, 1, "note a=10"], "state": ["on", "on", ""], "set": ["SET a 20", "page 1: a=10", "a is 20"]}, {"cap": "BEGIN again, then DELETE a. The note goes on page 2.", "send": [0, 1, "note a=20"], "state": ["on", "on", ""], "set": ["DELETE a", "page 2: a=20", "a is gone"]}, {"cap": "ROLLBACK replays only the top page.", "send": [1, 2, "restore 20"], "state": ["", "on", "ok"], "set": ["ROLLBACK", "page 1: a=10", "a is 20"]}, {"cap": "ROLLBACK again, and a is 10. COMMIT would simply throw the notes away.", "send": [1, 2, "restore 10"], "state": ["ok", "ok", "ok"], "set": ["ROLLBACK", "no pages", "a is 10"], "big": "a stack of undos ✓", "tone": "ok"}]}]});</script>
+</body>
+</html>
