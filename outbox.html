@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Save it and send it · Viren Pandey</title>
+<meta name="claude:search" content="An animated read on the transactional outbox: how a service saves data and publishes a message without losing either.">
+<meta name="description" content="An animated read on the transactional outbox: how a service saves data and publishes a message without losing either.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
+</style>
+<style>
+.st{border:1px solid #ebe6ec;border-radius:24px;background:#fff;padding:clamp(14px,4vw,32px);display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 60px -40px #7a2e5d55}
+.st button{font:700 14px 'Bricolage Grotesque',sans-serif;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;border:1px solid #cfc5d1;background:#fff;color:#231a27}
+.st button[aria-pressed=true],.st button.go{background:#7a2e5d;border-color:#7a2e5d;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font:700 clamp(40px,9vw,68px)/1 'Bricolage Grotesque';font-variant-numeric:tabular-nums;transition:color .3s}
+.big small{display:block;font:400 12px 'IBM Plex Mono';color:#655a69;margin-bottom:8px}
+.big.bad{color:#c2410c;animation:shake .5s}
+.big.ok{color:#1f7a4d}
+.stage{position:relative;height:190px}
+.nd{position:absolute;top:56px;width:28%;box-sizing:border-box;min-height:104px;border:2px solid #cfc5d1;border-radius:16px;background:#fff;padding:12px 6px;text-align:center;font:500 clamp(11px,2.8vw,14px)/1.4 'IBM Plex Mono';transition:border-color .3s,background .3s,transform .3s,opacity .3s}
+.nd b{display:block;font:700 clamp(14px,3.6vw,18px) 'Bricolage Grotesque';margin-bottom:6px}
+.nd.on{border-color:#7a2e5d;transform:translateY(-4px)}
+.nd.ok{border-color:#1f7a4d;background:#f0f8f3}
+.nd.bad{border-color:#c2410c;background:#fff4ee;animation:shake .5s}
+.nd.dead{border-style:dashed;border-color:#c2410c;opacity:.45;transform:rotate(-4deg) translateY(8px)}
+.pk{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap;border-radius:999px;background:#231a27;color:#fff;padding:7px 12px;font:500 clamp(11px,2.8vw,13px) 'IBM Plex Mono';opacity:0;z-index:2}
+.cap{min-height:96px;font-size:clamp(17px,4.4vw,21px);line-height:1.5}
+.cap.in{animation:rise .45s ease-out}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:5px;border-radius:9px;background:#ebe6ec;overflow:hidden}.bar i:after{content:'';display:block;height:100%;width:0;background:#7a2e5d}.bar i.done:after{width:100%}.bar i.now:after{animation:fill var(--d) linear forwards}.paused .bar i.now:after{animation-play-state:paused}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.st *{animation:none!important;transition:none!important}.bar i.now:after{width:100%}}
+</style>
+</head>
+<body>
+<div style="background: #ffffff; color: #231a27; font-family: 'Bricolage Grotesque', sans-serif; min-height: 100vh; position: relative; isolation: isolate; overflow: hidden">
+<pre aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; margin: 0; padding: 24px; overflow: hidden; column-width: 620px; column-gap: 40px; font: 400 14px/1.7 'IBM Plex Mono', monospace; color: #231a27; opacity: .12; pointer-events: none; user-select: none; white-space: pre" id="codebg"></pre>
+  <header style="max-width: 880px; margin: 0 auto; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center">
+    <a href="learn.html" style="padding: 12px 0; font-weight: 700">← All reads</a>
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">2 MIN READ</div>
+  </header>
+  <main style="max-width: 880px; margin: 0 auto; padding: 16px 20px 96px; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-size: clamp(38px, 6.4vw, 72px); line-height: 1.02; font-weight: 700">Save it <em style="font-style:normal;color:#7a2e5d">and</em> send it.</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">A payment is saved. A message must go out to process it. What if the service dies between the two?</p>
+<div id="story"></div>
+<h2 style="margin: 0; font-size: 30px; font-weight: 800">The problem</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Writing to a database and publishing to a queue are two separate systems. No single transaction covers both, so a crash can leave one done and the other not.</p><h2 style="margin: 0; font-size: 30px; font-weight: 800">The fix</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Write the message into an outbox table in the same transaction as the business change. A relay reads unsent rows and publishes them. If the queue is down, the rows simply wait.</p><h2 style="margin: 0; font-size: 30px; font-weight: 800">The price</h2><p style="margin: 0; font-size: 20px; line-height: 1.6; color: #4d4352">Delivery is at least once, so duplicates will happen. Every consumer must be safe to run twice, which is the same idea as the payment key.</p>
+<div style="border-radius: 16px; background: #7a2e5d; color: #fff; padding: 28px; font-size: 24px; line-height: 1.35; font-weight: 800">Remember: never save and publish as two hopes. Save both, then deliver.</div>
+<a href="note.html" style="font-weight: 700; font-size: 20px; padding: 8px 0">Next read: Pay once, even if you ask twice →</a>
+</main>
+</div>
+<script src="code.js"></script>
+<script src="story.js"></script>
+<script>story(document.getElementById('story'),{"label": "your ₹500 transfer", "start": "new", "nodes": ["Service", "Database", "Queue"], "modes": [{"name": "Save, then send", "steps": [{"cap": "The service saves your transfer as pending.", "send": [0, 1, "save transfer"], "state": ["on", "on", ""], "set": ["working", "pending", "empty"], "big": "pending"}, {"cap": "Next it should tell the queue. Then the process crashes.", "send": [0, 2, "process it", true], "state": ["dead", "", ""], "set": ["crashed", null, null]}, {"cap": "The database says pending. The queue never heard of it.", "state": ["dead", "on", "bad"], "set": [null, null, "nothing"]}, {"cap": "The service restarts, but it has no note saying a message is owed. Your transfer is stuck.", "state": ["", "bad", "bad"], "set": ["restarted", null, null], "big": "stuck", "tone": "bad"}]}, {"name": "With an outbox", "steps": [{"cap": "One database transaction saves the transfer and a \"to send\" row. Both, or neither.", "send": [0, 1, "transfer + outbox"], "state": ["on", "on", ""], "set": ["working", "pending · 1 to send", "empty"], "big": "pending"}, {"cap": "The process crashes before anything is sent. Same bad luck.", "state": ["dead", "", ""], "set": ["crashed", null, null]}, {"cap": "It restarts. A small relay reads the outbox and finds the unsent row.", "send": [1, 0, "1 unsent row"], "state": ["on", "on", ""], "set": ["relay running", null, null]}, {"cap": "The relay sends it to the queue.", "send": [0, 2, "process it"], "state": ["on", "", "on"], "set": [null, null, "1 message"]}, {"cap": "Only after the queue confirms does it mark the row sent. Your transfer goes through.", "send": [0, 1, "mark sent"], "state": ["ok", "ok", "ok"], "set": ["done", "completed · 0 to send", null], "big": "completed ✓", "tone": "ok"}]}, {"name": "The catch", "steps": [{"cap": "The relay sends the message.", "send": [0, 2, "process it"], "state": ["on", "", "on"], "set": ["relay running", "1 to send", "1 message"], "big": "pending"}, {"cap": "It crashes before marking the row as sent.", "state": ["dead", "bad", ""], "set": ["crashed", null, null]}, {"cap": "After restart the row still looks unsent, so it goes out again.", "send": [0, 2, "process it"], "state": ["on", "", "bad"], "set": ["relay again", null, "2 copies"]}, {"cap": "That is expected. The consumer checks whether the transfer was already claimed and skips the copy.", "state": ["", "ok", "ok"], "set": [null, "completed once", "copy ignored"], "big": "completed ✓", "tone": "ok"}]}]});</script>
+</body>
+</html>
