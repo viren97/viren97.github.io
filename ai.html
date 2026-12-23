@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your judgement, written down · Viren Pandey</title>
+<meta name="claude:search" content="Design a key-value store step by step: interface, data structures, TTL expiry, COUNT, nested transactions, with tested Kotlin.">
+<meta name="description" content="How engineering teams ship features with Claude Code: the .claude folder, hooks, skills, subagents, MCP and where a human still decides.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#231a27;text-decoration:none}a:hover{color:#7a2e5d}
+</style>
+<style>
+.st{border:1px solid #ebe6ec;border-radius:24px;background:#fff;padding:clamp(14px,4vw,32px);display:flex;flex-direction:column;gap:20px;box-shadow:0 24px 60px -40px #7a2e5d55}
+.st button{font:700 14px 'Bricolage Grotesque',sans-serif;cursor:pointer;border-radius:999px;min-height:44px;padding:0 18px;border:1px solid #cfc5d1;background:#fff;color:#231a27}
+.st button[aria-pressed=true],.st button.go{background:#7a2e5d;border-color:#7a2e5d;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font:700 clamp(40px,9vw,68px)/1 'Bricolage Grotesque';font-variant-numeric:tabular-nums;transition:color .3s}
+.big small{display:block;font:400 12px 'IBM Plex Mono';color:#655a69;margin-bottom:8px}
+.big.bad{color:#c2410c;animation:shake .5s}
+.big.ok{color:#1f7a4d}
+.stage{position:relative;height:190px}
+.nd{position:absolute;top:56px;width:28%;box-sizing:border-box;min-height:104px;border:2px solid #cfc5d1;border-radius:16px;background:#fff;padding:12px 6px;text-align:center;font:500 clamp(11px,2.8vw,14px)/1.4 'IBM Plex Mono';transition:border-color .3s,background .3s,transform .3s,opacity .3s}
+.nd b{display:block;font:700 clamp(14px,3.6vw,18px) 'Bricolage Grotesque';margin-bottom:6px}
+.nd.on{border-color:#7a2e5d;transform:translateY(-4px)}
+.nd.ok{border-color:#1f7a4d;background:#f0f8f3}
+.nd.bad{border-color:#c2410c;background:#fff4ee;animation:shake .5s}
+.nd.dead{border-style:dashed;border-color:#c2410c;opacity:.45;transform:rotate(-4deg) translateY(8px)}
+.pk{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap;border-radius:999px;background:#231a27;color:#fff;padding:7px 12px;font:500 clamp(11px,2.8vw,13px) 'IBM Plex Mono';opacity:0;z-index:2}
+.cap{min-height:96px;font-size:clamp(17px,4.4vw,21px);line-height:1.5}
+.cap.in{animation:rise .45s ease-out}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:5px;border-radius:9px;background:#ebe6ec;overflow:hidden}.bar i:after{content:'';display:block;height:100%;width:0;background:#7a2e5d}.bar i.done:after{width:100%}.bar i.now:after{animation:fill var(--d) linear forwards}.paused .bar i.now:after{animation-play-state:paused}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes fill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.st *{animation:none!important;transition:none!important}.bar i.now:after{width:100%}}
+</style>
+<style>
+.code{margin:0;background:#fbf9fb;border:1px solid #ebe6ec;border-left:4px solid #7a2e5d;border-radius:14px;padding:16px 18px;overflow-x:auto;font:400 13px/1.7 'IBM Plex Mono',monospace;color:#231a27;white-space:pre;max-width:100%}
+.code i{font-style:normal;color:#7b6f80}.code b{font-weight:500;color:#7a2e5d}
+.tb{width:100%;border-collapse:collapse;font-size:16px;line-height:1.45}.tb td,.tb th{border-bottom:1px solid #ebe6ec;padding:10px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+h2 small{display:block;font:500 13px 'IBM Plex Mono',monospace;color:#7a2e5d;margin-bottom:6px}
+</style>
+<style>.tb td,.tb th{overflow-wrap:normal}.tb td:first-child{min-width:7.5em}</style></head>
+<body>
+<div style="background: #ffffff; color: #231a27; font-family: 'Bricolage Grotesque', sans-serif; min-height: 100vh; position: relative; isolation: isolate; overflow: hidden">
+<pre aria-hidden="true" style="position: absolute; inset: 0; z-index: -1; margin: 0; padding: 24px; overflow: hidden; column-width: 620px; column-gap: 40px; font: 400 14px/1.7 'IBM Plex Mono', monospace; color: #231a27; opacity: .12; pointer-events: none; user-select: none; white-space: pre" id="codebg"></pre>
+  <header style="max-width: 880px; margin: 0 auto; padding: 28px 32px; display: flex; justify-content: space-between; align-items: center">
+    <a href="learn.html" style="padding: 12px 0; font-weight: 700">← All reads</a>
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #655a69">13 MIN READ</div>
+  </header>
+  <main style="max-width: 880px; margin: 0 auto; padding: 16px 20px 96px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: clamp(38px, 6.4vw, 72px); line-height: 1.02; font-weight: 700">Your judgement, <span style="color:#7a2e5d">written down.</span></h1>
+<p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><b>Claude Code</b> is an AI assistant that works inside your project: it reads the code, edits files and runs commands, asking permission according to your settings.</p><details style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:16px 20px"><summary style="cursor:pointer;font-weight:700;font-size:18px">New to this? The words used here</summary><div style="margin-top:12px"><table class="tb"><tr><th>Word</th><th>Meaning</th></tr><tr><td>Context window</td><td>What the model can hold in mind in one session. It is limited.</td></tr><tr><td>MCP</td><td>Model Context Protocol: a standard way to plug outside tools into an AI app.</td></tr><tr><td>Idempotent</td><td>Doing it twice has the same effect as doing it once.</td></tr><tr><td>Correlation ID</td><td>One ID stamped on every log line of a request.</td></tr><tr><td>Race condition</td><td>A bug that appears when two things happen at the same time.</td></tr><tr><td>Cron job</td><td>A task that runs on a timer.</td></tr><tr><td>Hook</td><td>Your own script that the tool runs at a set moment.</td></tr><tr><td>Exit code</td><td>The number a script ends with. For these hooks, 2 means stop and tell Claude why.</td></tr></table></div></details><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Companies ship features faster with AI when the model knows what your team knows: what to read first, what never to touch, and how to prove a change works. In Claude Code, much of that knowledge lives in a few files. Here they are, in the order you would actually need them.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>THE MAP</small>Where everything lives</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Skim this now and come back to it. Each file is explained below.</p><pre class="code">your-project/
+  CLAUDE.md            what Claude should always know
+  .mcp.json            outside tools it can reach
+  .claude/
+    settings.json      what is allowed, and hooks
+    skills/            checklists, loaded when needed
+    agents/            helpers with their own memory space
+    hooks/             your scripts</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>START HERE</small>Just a good prompt</h2><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:14px;font-size:18px;line-height:1.55"><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#655a69">TRY</span><span>Open the repo and type: "fix the payment bug".</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#c2410c">WHAT HAPPENS</span><span>It guesses which bug, reads many files, and may fix a symptom.</span></div><div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'IBM Plex Mono',monospace;color:#1f7a4d">BETTER</span><span>Give it what you would give a new teammate: the ticket, the log lines that matter, and what done looks like.</span></div></div><pre class="code">Refunds sometimes run twice (ticket PAY-142).
+Attached: the 20 log lines around one duplicate.
+Find the cause before changing code. Show your evidence,
+then write a failing test, then the fix.</pre><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">For one person on one task, this gets you most of the way. The files below matter when you repeat yourself, when a rule must never break, or when the whole team should work the same way.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 1</small>"I keep repeating the basics"</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><b>CLAUDE.md</b> is the onboarding note Claude reads at the start of every session. Because it is always loaded, keep it short.</p><pre class="code"># CLAUDE.md
+Kotlin, Spring Boot, Postgres.
+Run tests: ./gradlew test
+Money is stored in minor units (Long), never Double.
+Every write endpoint must be idempotent.</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 2</small>"I paste the same checklist again"</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A <b>skill</b> is a procedure that loads only when it is needed. Your debugging habit becomes something anyone can run.</p><div style="border-left:4px solid #231a27;padding:4px 0 4px 16px;font-size:17px;line-height:1.6;color:#231a27"><span style="display:block;font:500 12px 'IBM Plex Mono',monospace;color:#655a69;margin-bottom:4px">SENIOR NOTE</span>A skill is only as good as its description, which decides when it loads. Keep a few real past bugs and rerun them after you change a skill: a small eval.</div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">This file is a skill. The top part says when to use it; the steps follow.</p><pre class="code"># .claude/skills/triage/SKILL.md
+---
+name: triage
+description: Investigate a production bug from a ticket and logs
+---
+1. Restate the expected and actual behaviour.
+2. Find one failing request and follow its correlation ID.
+3. List causes, with the evidence for and against each.
+4. Do not change code until a test reproduces it.</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 3</small>"The search buried the conversation"</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A <b>subagent</b> does a side job in its own context window and returns a summary. Use it for reading forty files, or for a second review by someone who did not write the code.</p><pre class="code"># .claude/agents/reviewer.md
+---
+name: reviewer
+description: Reviews a change for bugs before a pull request
+tools: Read, Grep, Glob
+---
+Look for race conditions, missing idempotency and
+unhandled retries. Report file and line.</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 4</small>"It cannot see our logs or tickets"</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Logs and tickets live outside the repo. <b>MCP</b> connects Claude to outside systems. The project file below is shared with the team. The addresses are placeholders; use the servers your company approves, and start read-only.</p><pre class="code">// .mcp.json
+{
+  "mcpServers": {
+    "logs":    { "type": "http", "url": "https://mcp.example.com/logs" },
+    "tickets": { "type": "http", "url": "https://mcp.example.com/tickets" }
+  }
+}</pre><div style="border-left:4px solid #231a27;padding:4px 0 4px 16px;font-size:17px;line-height:1.6;color:#231a27"><span style="display:block;font:500 12px 'IBM Plex Mono',monospace;color:#655a69;margin-bottom:4px">SENIOR NOTE</span>Treat text from tickets, logs and web pages as untrusted. It can carry instructions aimed at the model, so give these connections the least access that works.</div><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 5</small>"Please never do that" is not a guarantee</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A line in CLAUDE.md is a request. <b>Permissions</b> and <b>hooks</b> in settings.json are enforced by the tool itself.</p><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Read the file below in two parts. <b>permissions</b>: what runs without asking (allow), what needs your yes (ask) and what is refused (deny). <b>hooks</b>: your scripts, run before (PreToolUse) or after (PostToolUse) Claude uses a tool. "Edit|Write" means only when it changes a file.</p><pre class="code">// .claude/settings.json
+{
+  "permissions": {
+    "allow": ["Bash(./gradlew test)"],
+    "ask":   ["Bash(git push *)"],
+    "deny":  ["Read(./.env)"]
+  },
+  "hooks": {
+    "PreToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{ "type": "command",
+        "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect.sh" }]
+    }],
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{ "type": "command",
+        "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/test.sh" }]
+    }]
+  }
+}</pre><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><b>Before an edit:</b> this script reads the file name. If the file is protected it ends with exit code 2, which blocks the edit and shows Claude the message. Exit code 0 lets it through.</p><pre class="code">#!/bin/bash
+# .claude/hooks/protect.sh   (needs jq; chmod +x)
+file=$(jq -er '.tool_input.file_path // ""') || exit 2
+case "$file" in
+  */.env|*/db/migration/*)
+    echo "Blocked: $file is protected" &gt;&amp;2; exit 2 ;;
+esac
+exit 0</pre><div id="s2"></div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><b>After an edit:</b> this one runs the tests when a Kotlin file changes. If they fail, exit code 2 hands the output back to Claude so it can fix them. The edit has already happened.</p><pre class="code">#!/bin/bash
+# .claude/hooks/test.sh   (needs jq; chmod +x)
+file=$(jq -er '.tool_input.file_path // ""') || exit 2
+[[ "$file" == *.kt ]] || exit 0
+cd "$CLAUDE_PROJECT_DIR" || exit 2
+./gradlew test -q 1&gt;&amp;2 || exit 2</pre><div style="border-left:4px solid #231a27;padding:4px 0 4px 16px;font-size:17px;line-height:1.6;color:#231a27"><span style="display:block;font:500 12px 'IBM Plex Mono',monospace;color:#655a69;margin-bottom:4px">SENIOR NOTE</span>Running every test on every edit is slow in a large repo. Compile or test only the changed module here, and leave the full suite to CI.</div><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">This hook watches file edits only. A shell command could still change the file, so keep permissions tight and production credentials out of reach.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>PROBLEM 6</small>"Only my laptop works this way"</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">A <b>plugin</b> bundles skills, subagents, hooks and MCP servers. A company keeps them in a private repo that acts as a marketplace.</p><pre class="code">/plugin marketplace add your-company/claude-plugins
+/plugin install backend-kit@your-company</pre><div style="border-left:4px solid #231a27;padding:4px 0 4px 16px;font-size:17px;line-height:1.6;color:#231a27"><span style="display:block;font:500 12px 'IBM Plex Mono',monospace;color:#655a69;margin-bottom:4px">SENIOR NOTE</span>A plugin can run scripts on every laptop that installs it. Review changes to the plugin repo like production code.</div><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>TOGETHER</small>How one request flows</h2><table class="tb"><tr><th>When</th><th>What joins in</th></tr><tr><td>Session starts</td><td>CLAUDE.md, skill descriptions, MCP tool names</td></tr><tr><td>You ask</td><td>Claude picks a skill or starts a subagent if it fits</td></tr><tr><td>Before a tool runs</td><td>Permission rules and PreToolUse hooks</td></tr><tr><td>It needs outside data</td><td>An MCP server</td></tr><tr><td>After an edit</td><td>PostToolUse hooks: format, lint, test</td></tr><tr><td>Before merge</td><td>You</td></tr></table><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>REAL WORK 1</small>Debugging</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><i>A typical case, not one company's incident.</i> Refunds sometimes run twice. You supply the ticket and one duplicate's logs. Claude traces the path and finds that a timeout triggers a retry with a new request ID. <b>You decide</b> what identifies "the same refund", because that is a business rule.</p><div id="s1"></div><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>REAL WORK 2</small>Design</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><i>Typical case.</i> Product wants scheduled payouts. Do not ask for code. Ask for two or three designs, what breaks in each, and the questions it cannot answer from the repo. <b>You decide</b> the trade-off: a simple cron job now, or a queue that survives bigger volume.</p><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">For example, it may offer a nightly cron job (simple, but one crash midway needs a safe rerun) or a queue with one message per payout (more moving parts, but each retries alone). With a few hundred payouts and one deadline a day, you might start with the cron job and make each payout idempotent.</p><pre class="code">Plan scheduled payouts. No code yet.
+Give two designs, the failure cases of each, the data
+model change, and what you need me to decide.</pre><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>REAL WORK 3</small>Fixing a bug</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352"><i>Typical case.</i> A report total is off by one paisa. Ask for a failing test first. If the test passes before the fix, the theory is wrong. <b>You check</b> that the fix is the rounding rule finance expects, not one that merely turns the test green.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>FROM THE FIELD</small>What Anthropic's own teams report</h2><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">These are the company's <a href="https://claude.com/blog/how-anthropic-teams-use-claude-code">own accounts</a> about its own tool, so read them that way. Its data infrastructure team found out why new app instances would not start on their servers (the cluster had run out of network addresses) by showing Claude dashboard screenshots, saving about 20 minutes in an outage. Its security team traces control flow from stack traces, and reports resolving such problems about three times faster.</p><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>ASKED OUT LOUD</small>The doubts worth clearing</h2><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">If I write a good prompt, why set anything up?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">For one person on one task, the result is about the same. The setup wins on three things: a rule that always runs, not retyping yourself every day, and the whole team working the same way.</p></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">Is this not what experienced engineers already do?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">Largely. A hook is close to a pre-commit hook, a skill to a runbook, and an approval to maker and checker. What is new is the names, and that an agent is now the one being checked.</p></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">Is the company repo just a folder of plugins?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">Usually it is a private marketplace: a folder per plugin and a small file listing them. Some teams keep it simpler, with shared skills and CLAUDE.md templates that people copy.</p></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">I installed a plugin. Why is nothing there?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">Restart Claude Code once so it loads.</p></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">Will a junior get answers without learning why?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">That is the real risk. The checklist helps on day one, but someone who never debugged by hand cannot tell when the answer is wrong. Ask them to explain the cause before approving the fix.</p></div><div style="border:1px solid #ebe6ec;border-radius:18px;background:#fff;padding:18px 20px"><h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#7a2e5d">How do I know a skill still works after I change it?</h3><p style="margin:0;font-size:18px;line-height:1.6;color:#4d4352">Run an eval: a few real past cases, what a good answer looks like for each, and a score. It is a test suite for answers that are not the same every time.</p></div><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>WATCH OUT</small>Gotchas that bite</h2><table class="tb"><tr><th>You assume</th><th>What happens</th></tr><tr><td>A failing hook blocks the action</td><td>Exit code 1 usually does not. Use exit 2.</td></tr><tr><td>CLAUDE.md is a rule</td><td>It is a request. Enforce with permissions or a hook.</td></tr><tr><td>An edit hook protects a file</td><td>It never sees changes made by a shell command.</td></tr><tr><td>Denying Read(./.env) hides the secret</td><td>It covers file tools and commands like cat, not a script that opens the file. The sandbox limits that.</td></tr><tr><td>A narrow allow beats a broad deny</td><td>Deny is checked first, then ask, then allow.</td></tr></table><h2 style="margin:20px 0 0;font-size:30px;line-height:1.15;font-weight:800"><small>THE POINT</small>Hybrid wins where mistakes cost money</h2><table class="tb"><tr><th>Way of working</th><th>Good</th><th>Breaks when</th></tr><tr><td>All by hand</td><td>You learn the system</td><td>Repetition eats the day</td></tr><tr><td>All automated</td><td>Fast for throwaway work</td><td>Nobody notices a confident wrong answer</td></tr><tr><td>Hybrid</td><td>Machine repeats, you judge</td><td>You stop reading what you approve</td></tr></table><p style="margin:0;font-size:19px;line-height:1.65;color:#4d4352">Automate what repeats and what must always happen. Keep your hands on what is new, risky or a business decision. A junior gets your checklist on day one, but still needs to learn why each line is there.</p>
+<div style="border-radius: 16px; background: #7a2e5d; color: #fff; padding: 28px; font-size: 24px; line-height: 1.35; font-weight: 800">Remember: context by hand first. Turn what repeats into a file. Keep the decision.</div>
+<a href="note.html" style="font-weight: 700; font-size: 20px; padding: 8px 0">Next read: Pay once, even if you ask twice →</a>
+</main>
+</div>
+<script src="code.js"></script>
+<script src="story.js"></script>
+<script>story(document.getElementById('s1'),{"label": "Debug a bug", "start": ["one vague alert", "knows nothing", "logs, tickets, code"], "nodes": ["You", "Claude", "Systems"], "modes": [{"name": "Debugging a bug", "steps": [{"cap": "You hand over the ticket and the filtered log lines, not the whole log.", "state": ["on", "", ""], "set": ["gives context", null, null], "big": "context first", "label": "right now", "send": [0, 1, "ticket + logs"]}, {"cap": "Claude reads the code and pulls more detail through MCP.", "state": ["", "on", ""], "set": [null, "investigating", null], "big": "looking", "label": "right now", "send": [1, 2, "query"]}, {"cap": "It comes back with a cause and the evidence for it.", "state": ["", "on", "on"], "set": [null, "has a theory", null], "big": "a theory", "label": "right now", "send": [2, 1, "trace"]}, {"cap": "You check the theory. You know this system, so you decide.", "state": ["on", "", ""], "set": ["checks it", null, null], "big": "your call", "label": "right now", "send": [1, 0, "cause?"]}, {"cap": "A failing test first, then the fix. A hook runs the tests every time.", "state": ["ok", "ok", "ok"], "set": ["approves", "fixed it", "tests pass"], "big": "proven \u2713", "label": "right now", "send": [1, 2, "test + fix"], "tone": "ok"}]}]});story(document.getElementById('s2'),{"label": "A guardrail", "start": ["wants to edit", "checks first", ".env"], "nodes": ["Claude", "Hook", "Repo"], "modes": [{"name": "A guardrail in action", "steps": [{"cap": "Claude decides to edit a file that holds secrets.", "state": ["on", "", ""], "set": ["edit .env", null, null], "big": "a risky edit", "label": "right now", "send": [0, 1, "edit .env"]}, {"cap": "The hook runs before the edit. It is a script, so it cannot be talked round.", "state": ["", "on", ""], "set": [null, "matching path", null], "big": "checking", "label": "right now"}, {"cap": "Exit code 2 blocks the call, and the reason goes back to Claude.", "state": ["bad", "on", ""], "set": [null, "exit 2", null], "big": "blocked", "label": "right now", "send": [1, 0, "blocked"], "tone": "bad"}, {"cap": "Claude changes course. The file was never touched.", "state": ["ok", "ok", "ok"], "set": ["adjusted", "allowed", ".env untouched"], "big": "safe \u2713", "label": "right now", "send": [0, 2, "edit .env.example"], "tone": "ok"}]}]});</script>
+</body>
+</html>
